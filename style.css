@@ -55,3 +55,142 @@
 #password-feedback:empty {
     display: none;
 }
+
+#trajectory article {
+    border-top: 2px solid var(--accent);
+    padding-top: 24px;
+}
+#trajectory h3 {
+    color: var(--accent);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: 0;
+}
+#trajectory article section {
+    padding: 26px 0;
+}
+#trajectory article section + section {
+    border-top: 1px solid var(--line);
+}
+#trajectory h4 {
+    margin: 0 0 14px;
+    font-size: 1.25rem;
+}
+#trajectory h5 {
+    margin: 0 0 10px;
+    font-size: 1.08rem;
+}
+#trajectory :is(p, ul) {
+    max-width: 850px;
+}
+#trajectory p:not(:first-child, h4 + p, h5 + p) {
+    margin-top: 12px;
+}
+#trajectory ul {
+    padding-left: 1.25rem;
+    margin: 8px 0 0;
+}
+#trajectory li + li {
+    margin-top: 6px;
+}
+#trajectory li::marker {
+    color: var(--accent);
+}
+#trajectory :is(.examples, ul + figure, .filter-chart) {
+    margin-top: 22px;
+}
+#trajectory :is(.examples > div, .filter-chart) {
+    padding: clamp(16px, 3vw, 30px);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+#trajectory .examples {
+    gap: 20px;
+    align-items: stretch;
+}
+#trajectory .examples img {
+    height: 194px;
+    object-fit: contain;
+    background: var(--wash);
+}
+#trajectory .chart-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 16px;
+    font-size: .85rem;
+}
+#trajectory .chart-key i {
+    display: inline-block;
+    width: .75rem;
+    height: .75rem;
+    margin-right: 7px;
+    border-radius: 2px;
+}
+#trajectory .chart-row {
+    display: grid;
+    grid-template-columns: 8rem 1fr 5rem;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+}
+#trajectory .snapshots .chart-row {
+    grid-template-columns: minmax(14rem, 34%) 1fr 5rem;
+}
+#trajectory .chart-labels {
+    color: var(--sub);
+    font-size: .8rem;
+    margin-top: 22px;
+}
+#trajectory .chart-row strong {
+    text-align: right;
+}
+#trajectory .chart-track {
+    display: grid;
+    grid-template-columns: repeat(25, 1fr);
+    height: 34px;
+    background: repeating-linear-gradient(to right, var(--line) 0 1px, var(--wash) 1px 20%);
+    border-radius: 3px;
+    overflow: hidden;
+}
+#trajectory .chart-track span {
+    display: grid;
+    place-items: center;
+    font-size: .8rem;
+    font-weight: 700;
+}
+#trajectory .snapshots .chart-track {
+    grid-template-columns: repeat(60, 1fr);
+    background-size: 83.333333% 100%;
+    height: 22px;
+}
+#trajectory .kept {
+    background: var(--accent);
+    color: white;
+}
+#trajectory .no-grip {
+    background: #f1ac75;
+}
+#trajectory .unseen {
+    background: #506675;
+    color: white;
+}
+#trajectory .rejected {
+    background: #99afb6;
+}
+@media (max-width: 760px) {
+    #trajectory .chart-row, #trajectory .snapshots .chart-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+    }
+    #trajectory .chart-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    #trajectory .chart-labels {
+        display: flex;
+        flex-wrap: wrap;
+    }
+}

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noimageindex">
     <title>Project website</title>
-    <link rel="stylesheet" href="style.css?v=gate">
-    <script src="password.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=filtering">
+    <script src="password.js?v=inline" defer></script>
 </head>
 <body>
     <main class="password-screen">
@@ -18,5 +18,217 @@
             <noscript>JavaScript is required to view this website.</noscript>
         </form>
     </main>
+    <template id="project-report"><header><div class="wrap nav"><a class="brand" href="#top">Berkeley <span>/</span> EECS C106A</a><nav aria-label="Project sections"><a href="#trajectory">Filtering</a><a href="#replay">Replay</a><a href="#perception">Perception</a><a href="#planning">Planning</a><a href="#actuation">Actuation</a><a href="#labfilm">Lab trial</a><a href="#team">Team</a></nav></div></header>
+<main>
+<section class="hero wrap"><div><p class="eyebrow">Fall 2026 &nbsp; / &nbsp; Group 16</p><h1>From hand<br> to HexFellow</h1><p class="intro">Our goal was to filter the recorded UMI hand movements, repair tracking errors where possible, and retarget reliable motion to joint commands that the HexFellow could replay. We used a bottle-opening demonstration to test that pipeline.</p><a class="button" href="#labfilm">Watch the physical trial ↓</a></div><figure><img width="1179" height="638" src="media/hardware.jpg" alt="HexFellow arms with mounted UMI grippers facing a water bottle on the marked table"><figcaption>Our lab setup · HexFellow Maver X4 with two actuated UMI grippers.</figcaption></figure></section>
+<section class="band"><div class="wrap result"><h2>What worked</h2><p>We screened the entire supplied class dataset. In simulation, a recorded wrist twist brought the fingertips into contact and turned the cap. On hardware, the grippers reached the bottle and cap during an assisted trial. The physical cap stayed on. Retargeting tells the arms where to move. To unscrew a cap, the finger pads also need to grip it firmly enough to transmit torque while the other hand holds the bottle steady. Open-loop replay follows the prepared motion even if the cap slips or starts slightly out of place.</p></div></section>
+<section class="wrap block" id="collection"><p class="eyebrow">Data collection</p><h2>Start with a human demonstration</h2><div class="pair"><figure><video controls playsinline preload="none" poster="media/collection-poster.jpg" aria-label="Handheld UMI bottle recording with synchronized sensor measurements" src="media/handheld.mp4"></video><figcaption><a href="media/handheld.mp4">Open the recording</a> · 18 s · UMI005 sensor example</figcaption></figure><div><p>Each teammate spent 10 hours collecting demonstrations, including bottle opening, cable handling, and paper pickup. The person held one Universal Manipulation Interface (UMI) gripper in each hand.</p><p>Each timestamp tells us where a wrist was, how it was rotated, and how the fingers opened or sheared. Fingertip force and wrist-camera footage help us interpret contact. The bottle task uses both hands differently: one steadies the body while the other grips and twists the cap.</p></div></div></section>
+<section class="wash" id="trajectory">
+    <div class="wrap block">
+        <h2>Filtering</h2>
+        <article id="causality-filter">
+            <h3>Causality Filter</h3>
+            <section>
+                <h4>Description</h4>
+                <p>There are hundred of hours of data collected using UMI, not all of the data has good causality feature.</p>
+                <p>What’s the difference between good causality and bad causality?</p>
+                <div class="pair textpair examples">
+                    <div>
+                        <h5>Good Causality</h5>
+                        <figure><img loading="lazy" src="media/filtering/h1.png" alt=""><figcaption>a snapshot from video recording before the data collector reach the water bottle</figcaption></figure>
+                        <p>Before opening a cap on a water bottle, the human pointed the camera on the gripper at the water bottle and the act of approaching the water bottle is fully captured in the video. The water bottle does not appear from nowhere</p>
+                    </div>
+                    <div>
+                        <h5>Bad Causality</h5>
+                        <figure><img loading="lazy" src="media/filtering/h2.png" alt=""><figcaption>a snapshot from video recording before the data collector reach the water bottle but the bottle is not captured by the camera</figcaption></figure>
+                        <p>Before opening a cap on a water bottle, the camera on the gripper is not pointed toward the bottle. Then, suddenly the camera captures the gripper opening the cap. The causes can come from human moves the gripper too fast, network issue, problems with the gripper.</p>
+                    </div>
+                </div>
+            </section>
+            <section>
+                <h4>Design choices &amp; trade-offs</h4>
+                <p><strong>Two limitations:</strong></p>
+                <ul>
+                    <li>Time. The data collection was completed less than two weeks before final project presentation.</li>
+                    <li>Memory. The data from data collection is put on Google Cloud, downloading large amount of data to personal computer takes long time and requires a lot of memories therefore not feasible. One solution is to perform the filtering (running the codes) on Google Cloud Shell which is a Linux based virtual machine but this comes with a limited space (less than 5 GB)</li>
+                </ul>
+                <p><strong>Choices:</strong></p>
+                <ul>
+                    <li>There are several tasks performed during data collection. The opening water bottle is chosen because other tasks such as removing papers, plugging in Ethernet cable, or opening a lipstick have high success rate thus most of the data are relatively clean.</li>
+                </ul>
+                <p><strong>Trade-offs:</strong></p>
+                <ul>
+                    <li>Causality filtering is based on the visual from the video (as opposed to force sensors or angle sensors which are numbers), making it require high memory and computation. The limited space &amp; lack of GPU on Google Cloud Shell in addition to short amount of time to the deadline, means not all the water bottle data is processed. However, the mechanism is well-tested and verified on this subset of data.</li>
+                </ul>
+            </section>
+            <section class="pair textpair">
+                <div>
+                    <h4>Criteria</h4>
+                    <p>Criteria of data with good causality that should be kept:</p>
+                    <ul>
+                    <li>the entire bottle appeared in the video before any movements by the grippers</li>
+                    <li>the cap successfully taken off from the bottle</li>
+                </ul>
+                </div>
+                <figure><img loading="lazy" src="media/filtering/nt.gif" alt=""><figcaption>an example of data with good causality feature</figcaption></figure>
+            </section>
+            <section>
+                <h4>Impact of design choices</h4>
+                <p>One feature of the filtering is to reliably process large amount of raw data. For causality filtering specifically, that means processing hundred of hours of videos. Snapshots from the videos are saved and then feed into an object detection model, YOLOv8, so that the existence of the water bottle can be checked.</p>
+                <p>However, object detection model is not perfect. There are several cases where:</p>
+                <ul>
+                    <li>the model detected multiple bottles even though there is only one bottle in the image.</li>
+                    <li>the model classified part of the gripper as water bottle.</li>
+                </ul>
+            </section>
+            <section>
+                <h4>Implementation</h4>
+                <p>Causality filter is almost entirely Python based.</p>
+                <p>Some challenges in building the filter:</p>
+                <ul>
+                    <li>The time gap between the start of the video and the moment of contact on the cap is not all the same across every sessions. The variability also comes from human side, some people immediately open the bottle while others waited a bit.</li>
+                    <li>Some sessions are faulty, such as the gripper never touches the cap, a jump between approaching the bottle and cap being opened</li>
+                    <li>Lack of existing projects, such as open source project that does the same thing to be used as reference</li>
+                    <li>Video processing are computation heavy thus can be expensive on large amounts of data</li>
+                </ul>
+                <figure><img loading="lazy" src="media/filtering/p.png" alt=""><figcaption>workflow of causality feature</figcaption></figure>
+            </section>
+            <section>
+                <h4>Results</h4>
+                <p>There are many hundreds of sessions of opening a bottle. Due to constraint on space on Google Cloud, for this project only subset 84 being applied causality filter</p>
+                <figure>
+                    <figure class="filter-chart">
+                        <h5>One session = one data.mcap</h5>
+                        <p>The result of causality filtered applied on data, whether the data should be kept or discarded</p>
+                        <div class="chart-key">
+                            <span><i class="kept"></i>Keep: bottle seen before contact</span>
+                            <span><i class="no-grip"></i>Discard: no grip force found</span>
+                            <span><i class="unseen"></i>Discard: bottle not seen before contact</span>
+                        </div>
+                        <div class="chart-row chart-labels"><span>Device ID number</span><span>Number of data.mcap files</span></div>
+                        <div class="chart-row">
+                            <span>UMI005</span>
+                            <div class="chart-track" role="img" aria-label="8 kept, 13 no grip force, 4 bottle not seen before contact"><span class="kept" style="grid-column:span 8">8</span><span class="no-grip" style="grid-column:span 13">13</span><span class="unseen" style="grid-column:span 4">4</span></div>
+                            <strong>32% kept</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>UMI006</span>
+                            <div class="chart-track" role="img" aria-label="12 kept, 7 no grip force, 5 bottle not seen before contact"><span class="kept" style="grid-column:span 12">12</span><span class="no-grip" style="grid-column:span 7">7</span><span class="unseen" style="grid-column:span 5">5</span></div>
+                            <strong>50% kept</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>UMI007</span>
+                            <div class="chart-track" role="img" aria-label="0 kept, 7 no grip force, 3 bottle not seen before contact"><span class="no-grip" style="grid-column:span 7">7</span><span class="unseen" style="grid-column:span 3">3</span></div>
+                            <strong>0% kept</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>UMI008</span>
+                            <div class="chart-track" role="img" aria-label="4 kept, 20 no grip force, 1 bottle not seen before contact"><span class="kept" style="grid-column:span 4">4</span><span class="no-grip" style="grid-column:span 20">20</span><span class="unseen" style="grid-column:span 1">1</span></div>
+                            <strong>16% kept</strong>
+                        </div>
+                    </figure>
+                    <figure class="filter-chart snapshots">
+                        <h5>Each session has three snapshots</h5>
+                        <p>Statistical result of the snapshot</p>
+                        <div class="chart-labels">Number of snapshots</div>
+                        <div class="chart-row">
+                            <span>Passed: one whole bottle seen</span>
+                            <div class="chart-track" aria-hidden="true"><span class="kept" style="grid-column:span 50"></span></div>
+                            <strong>50 (45%)</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>No bottle detected</span>
+                            <div class="chart-track" aria-hidden="true"><span class="rejected" style="grid-column:span 25"></span></div>
+                            <strong>25 (23%)</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>Snapshot time is before the video starts</span>
+                            <div class="chart-track" aria-hidden="true"><span class="rejected" style="grid-column:span 21"></span></div>
+                            <strong>21 (19%)</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>Bottle cut off at image edge</span>
+                            <div class="chart-track" aria-hidden="true"><span class="rejected" style="grid-column:span 11"></span></div>
+                            <strong>11 (10%)</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>Video frame missing</span>
+                            <div class="chart-track" aria-hidden="true"><span class="rejected" style="grid-column:span 3"></span></div>
+                            <strong>3 (3%)</strong>
+                        </div>
+                        <div class="chart-row">
+                            <span>More than one bottle detected</span>
+                            <div class="chart-track" aria-hidden="true"><span class="rejected" style="grid-column:span 1"></span></div>
+                            <strong>1 (1%)</strong>
+                        </div>
+                    </figure>
+                    <figcaption>results from a random subset of data</figcaption>
+                </figure>
+            </section>
+        </article>
+    </div>
+</section>
+<section class="wrap block" id="replay"><p class="eyebrow">Retargeting and simulation</p><h2>Follow the recorded wrist twist</h2><p class="wide">The left hand’s target is the bottle body; the right hand’s target is the cap. We used the recorded 3D wrist poses, including rotation, to estimate where the finger pads should move.</p>
+<figure class="mainfilm" id="joint-replay"><video controls playsinline preload="none" src="media/synchronized.mp4" poster="media/comparison-poster.jpg" aria-label="Original wrist camera beside the time-aligned simulation driven by the recorded motion"></video><figcaption><a href="media/synchronized.mp4">Open the synchronized comparison</a> · 19 s · UMI006 recorded motion and MuJoCo replay</figcaption></figure>
+<div class="pair textpair"><div><h3>From finger pads to joint angles</h3><p>The tracker and the pads are a fixed distance and rotation apart. We used that geometry to estimate the demonstrated grasp, then accounted for the mounted gripper geometry to find each robot wrist target. Inverse kinematics converted those targets into seven joint angles per arm. Two finger commands per hand reproduced opening and shear.</p></div><div><h3>What to watch</h3><p>At recording time 24.66 s, the cap lifts in the original footage. In the simulation, both right pads contacted the cap in 64 of 84 sampled poses before the carry phase, and the cap turned about 245°. The model required 360° to release, so it stayed seated. This is a replay of measured motion.</p></div></div>
+<details><summary>How much of the dataset could the robot reach?</summary><p>The screen solved both arms at 25 Hz and checked wrist errors against 10 mm and 8°, plus arm and jaw command limits. 998 sessions had at least two consecutive reachable targets at a tested placement. Of 417 sessions with complete inputs, three passed every sampled target at the reference placement. A recording can contain a usable excerpt even when the entire task cannot run from one setup.</p></details>
+<details><summary>How did we check smoothness and approach angle?</summary><p>After IK we checked joint speed, arm acceleration, and changes in commanded acceleration (jerk). We stretched the timing as needed while keeping the arms synchronized. All 1,777 waypoints passed in one free-air simulation. The final peak sampled arm jerk was 8.9% of the simulated limit. This test isolates motion quality from contact with the bottle. <a href="media/joint-clearance-results.json">Run measurements</a></p><p>In a separate UMI005 cap twist, we compared the recording with the simulated mounted grippers at 4,000 matching times. The cap hand pointed about 56° below horizontal and the body hand about 21° in both. The largest differences in pitch were 0.56° and 0.34°, respectively.</p></details></section>
+<section class="wash" id="perception"><div class="wrap block">
+<p class="eyebrow">Perception</p><h2>How did the robot find the bottle?</h2>
+<div class="pair">
+<figure><a href="media/aruco-cap-overlay.jpg"><img loading="lazy" width="600" height="338" src="media/aruco-cap-overlay.jpg" alt="Head camera view of a tabletop ArUco marker outlined in green, with the predicted bottle base in blue and cap in red."></a><figcaption>The blue circle marks where the bottle stands. The red circle projects the cap center at the measured height above it.</figcaption></figure>
+<div><h3>From the marker to the cap</h3>
+<p>We stood the bottle on a marked circle beside an ArUco tag. The ZED 2i head camera saw the tag from two angles. OpenCV matched its four corners across the stereo views so we could triangulate the tag’s position and orientation in 3D.</p>
+<p>We used the camera mount calibration and lift height to express that position in the robot’s coordinates. From the tag center, we moved along the sheet to the circle, then up by the measured height of the cap. That gave the right hand its target before either arm moved.</p></div>
+</div>
+<details><summary>What information was measured, and what was assumed?</summary>
+<p>We used the ZED’s factory calibration to correct lens distortion and align the two views. OpenCV detected marker 0 from the <code>DICT_4X4_50</code> family. Taking the median of the marker positions across frames reduced jitter.</p>
+<p>On the full-size sheet, the marker measured 80 mm across and the bottle circle sat 130 mm along the marker’s +x axis. We scaled that offset with the measured marker width to account for resizing on a printer or iPad.</p><p>The base frame uses x forward, y left, and z up. The transform chain is camera → lift link → robot base. In compact form, <code>T(base ← camera) = T(base ← lift) × T(lift ← camera)</code>. The lift transform comes from the robot model at the lift height; the camera mounting transform comes from the head calibration.</p><p>For the sheet, the horizontal bottle position is the tag center plus its +x direction multiplied by <code>0.130 m × measured tag side / 0.080 m</code>. Cap height is the table height plus a separately measured bottle height. The December 9–10 setup recorded a 60.3 mm displayed tag and a 175 mm table-to-cap height. These are setup measurements, not universal bottle dimensions.</p><p>This method assumes the bottle stays upright on the marked circle and the sheet stays flat. It does not recognize an arbitrary bottle elsewhere on the table. If only one eye sees the marker, the implementation can use a single-camera pose estimate, but only with a supplied, measured marker size.</p></details>
+<details><summary>How did we check a registration?</summary><p>The preloaded replay server takes eight frames and requires the marker in at least four. It refuses a registration with more than 5 mm of position spread or more than 12° of sheet tilt. The standalone locator also checks corner planarity and, when the nominal scale agrees, stereo against a single-camera estimate. It saves the result in <code>bottle.json</code> and an image with projected cap and table points.</p><p>A correct-looking image overlay does not independently validate the camera-to-base calibration. The December 9–10 log records an earlier trial with an approximately 10 cm sideways miss even though the arms followed their commanded targets closely. The investigation identified the camera-to-base transform as the remaining calibration suspect. That earlier trial is separate from the assisted contact demonstration below.</p></details>
+<div class="links"><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/maver-mac/src/maver_mac/vision.py">Stereo and ArUco implementation</a><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/maver-mac/scripts/bottle_vision.py">Registration checks</a><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/maver-mac/docs/2026-12-09_bottle_replay_night_log.md">Calibration trial notes</a></div>
+</div></section>
+
+<section class="wrap block" id="planning">
+<p class="eyebrow">Planning</p><h2>Place the demonstration on the real bottle</h2>
+<div class="pair">
+<figure><a href="media/umi-grasp-targets.jpg"><img loading="lazy" width="960" height="412" src="media/umi-grasp-targets.jpg" alt="Wide and close-up MuJoCo views of the two grippers reaching the bottle body and cap."></a><figcaption>UMI006 in MuJoCo at 12.0 s of replay. The close-up shows where the two sets of pads meet the bottle.</figcaption></figure>
+<div><h3>Give each hand a target</h3>
+<p>We used each handheld tracker’s position, rotation and distance from the pads to estimate where the fingers touched the bottle. We rotated both paths together about the vertical axis, then shifted each one to line up with its own contact point.</p>
+<p>The left pads aimed for the bottle body and the right pads aimed for the cap. We worked backward from each pad position and orientation to find the wrist pose the mounted gripper needed. Inverse kinematics then checked whether the arm could reach it.</p></div>
+</div>
+<details><summary>How did we align the recorded grasp with the mounted grippers?</summary>
+<p>For the UMI005 hardware replay, we used the median pad position during each hand’s contact window in session 2. The left hand held the body from 4 to 22 seconds, and the right hand twisted the cap from 7 to 15 seconds. We lined up the left median with the bottle axis at the chosen holding height and the right median with the cap center.</p>
+<p>The robot’s original GP80 tool center point (TCP) sat 130 mm from the wrist flange. We measured 135 mm to the UMI pad center. Accounting for that 5 mm difference along the TCP axis and the mounting orientation kept the planned wrist pose tied to the intended contact.</p></details>
+<details><summary>Which checks ran before an anchored replay?</summary><p>The replay checked the target envelope, hand speed, wrist rotation rate, and pad-center height. Configured replay bounds were 0.15 m/s and 0.45 rad/s; pad centers had to remain at least 30 mm above the table. A damped least-squares IK screen used the deployment robot model, joint limits with a 0.05 rad margin, and acceptance tolerances of 5 mm and 3°.</p><p>The hardware screening call checked every 25th prepared sample and the last sample. The approach path was checked separately from the measured starting joints: up to a clearance height, across, then down, with ten checked poses per leg. These sampled checks and the pad-height guard are not a complete swept-volume collision proof.</p><p>The December 9–10 log records an anchored placement with 321/321 checked poses reachable on each arm and 30/30 checked approach poses. Reachability means the model can place the wrist there; it does not establish that the pads grasped the bottle or removed the cap.</p></details>
+<details><summary>How is recorded replay different from the scripted cap-removal experiment?</summary><p>Recorded replay preserves the person’s measured wrist and jaw motion after retargeting and timing adjustments. A separate simulation supplied scripted arm and jaw targets: hold the bottle with the left tool, close on the cap, turn counterclockwise, release and reset the cap hand, then regrip for another stroke.</p><p>With an assumed one-turn thread and 3 mm lead, the scripted simulation released the cap at 15.28 seconds and lifted it 41.3 mm above the mouth; maximum bottle tilt was 1.69°. These results demonstrate that scripted motion worked in that model. They are separate from the recorded-motion comparison above and from the physical trial, where the cap stayed on.</p></details>
+<div class="links"><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/maver-mac/src/maver_mac/anchor.py">Contact anchoring and reach checks</a><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/maver-mac/scripts/replay_umi.py">Replay preparation and approach checks</a><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/bottle-replay/outputs/Cap%20removal/result.json">Scripted simulation measurements</a></div>
+</section>
+
+<section class="wash" id="actuation"><div class="wrap block">
+<p class="eyebrow">Actuation</p><h2>Turn planned poses into physical motion</h2>
+<div class="pair">
+<div><h3>Two arms, one replay clock</h3>
+<p>A Mac sent both wrist targets together over Ethernet at 10 Hz. The robot controller used joint feedback to follow those targets while the replay clock kept both arms in step with the fingers.</p>
+<p>We converted the handheld gripper’s encoder readings into two commands. <strong>Opening</strong> changes the gap between the blue pads. <strong>Shear</strong> moves the fingers relative to each other and helps turn the cap.</p>
+<p>The Mac streamed these commands over USB serial at 50 Hz to the mounted grippers, 003L on the left and 003R on the right. The driver limited finger travel and capped speed at 30°/s.</p></div>
+<figure><a href="media/handheld-umi-gripper.jpg"><img loading="lazy" width="834" height="696" src="media/handheld-umi-gripper.jpg" alt="Handheld UMI gripper with its two blue finger pads spread apart."></a><figcaption>The handheld UMI gripper we used to record finger motion.</figcaption></figure>
+</div>
+<details><summary>What happened between pressing run and moving?</summary><p>The preloaded server loaded the trajectory, camera model, and arm model once. A queued job then located the bottle, anchored the selected excerpt, checked reach and the starting path, prepared the grippers, and counted down before replay. It logged the result and attempted the configured gripper parking and arm reset afterward.</p><p>The macOS wrapper adapted communication between processes and kept the deployment stack’s joint limits, feedback checks and watchdogs. Its controller ran inverse kinematics and joint control at 100 Hz. The hardware backend communicated with the robot every 4 ms.</p><p>Arm and gripper streams used the same monotonic clock. Logs captured commanded targets, measured TCP positions, gripper measurements, and failures. A gripper fault or repeated arm-command rejection stopped replay; the physical E-stop remained the emergency stop.</p></details>
+<details><summary>What was closed loop, and what was still open loop?</summary><p>The robot’s joint controller used feedback to track commanded motion. At the task level, however, the bottle was registered before motion and the prepared sequence ran without continuously re-estimating the bottle or replanning from cap progress. An optional grip mode uses calibrated, zeroed load cells to limit squeezing force. The trial footage alone cannot tell us whether that mode was active.</p><p>This distinction explains the project’s next step: measure camera-to-base and TCP-to-pad calibration independently, then compare commanded and actual contact poses during a twist. Successful target tracking alone cannot establish a secure grasp, sufficient cap rotation, or cap release.</p></details>
+<div class="links"><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/maver-mac/src/maver_mac/replay.py">Synchronized arm and finger streaming</a><a href="https://github.com/SanjayS45/trajectory-laundering/blob/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/maver-mac/README.md">Mac deployment architecture</a><a href="https://github.com/SanjayS45/trajectory-laundering/tree/74af5c60e64c1c6d29040e49c862d02d39981a45/robot/umi_gripper_driver">UMI gripper driver</a></div>
+</div></section>
+
+<section class="lab" id="labfilm"><div class="wrap block"><p class="eyebrow">Physical demonstration</p><h2>At the bottle</h2><div class="pair"><figure><video controls playsinline preload="none" src="media/lab-trial.mp4" poster="media/bottle-trial-2x.jpg" aria-label="Complete physical HexFellow bottle-contact trial at original speed"></video><figcaption><a href="media/lab-trial.mp4">Open the complete lab trial</a> · 62 s · Original speed</figcaption></figure><div><h3>What the hardware shows</h3><p>Watch the blue finger pads. One gripper approaches the bottle body and the other closes around the cap. A teammate steadies the bottle. The video documents physical contact; the cap remains seated at the end.</p><p>For bottle-anchored replay, the stereo camera located a tabletop ArUco marker before motion began. Its measured offset placed the bottle in the robot’s frame. The controller then sent the prepared arm and jaw targets in sequence. That initial registration lets the replay run open loop at the task level.</p></div></div><p class="takeaway"><strong>What we would measure next.</strong> Check the physical pad centers against a known contact point on the bottle, then compare actual and commanded fingertip poses during the twist. A wrist can track its target accurately while the finger pads still miss the intended grasp.</p></div></section>
+<section class="wrap block" id="team"><p class="eyebrow">Group 16</p><h2>Team and materials</h2><div class="credits"><p><strong>Maxwell Armstrong</strong>Trajectory filtering, repair validation, and replay analysis.</p><div>
+    <strong>Kenny</strong>
+    <ul style="margin:0;padding-left:1.2em">
+        <li>Modified the existing codebase (to control the Hexfellow robot) which only works on Linux, to be able to run on macOS.</li>
+        <li>Implemented causality filter</li>
+        <li>Debugging and implementation of replay on Hexfellow robot based on data from data collection</li>
+        <li>Made the robot perform live demo during final presentation</li>
+    </ul>
+    <em style="display:block;font-size:45%;line-height:1.2;margin-top:2px">AI tools are utilized</em>
+</div><p><strong>Sanjay Sundaram</strong>HexFellow setup, bottle registration, and physical replay.</p></div><div class="links"><a href="https://github.com/SanjayS45/trajectory-laundering">Project code and technical report</a><a href="https://github.com/ZiWang1105/hexfellow-deploy-106">HexFellow deployment code</a><a href="https://github.com/maxwellarmstrong/c106a-group16-website">Website source and media</a></div></section>
+</main><footer><div class="wrap nav"><span>University of California, Berkeley · Fall 2026</span><a href="#top">Back to top ↑</a></div></footer></template>
 </body>
 </html>
