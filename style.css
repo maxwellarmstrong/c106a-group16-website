@@ -1,1 +1,57 @@
 :root{--ink:#142d38;--sub:#47606b;--accent:#006c69;--line:#c7d6d9;--paper:#fff;--wash:#eff5f3;color:var(--ink);background:var(--paper);font:17px/1.56 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body,figure,h1,h2,h3,p{margin:0}.wrap{width:min(1136px,90vw);margin:auto}a{color:var(--accent);text-underline-offset:3px}a:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid #e3a333;outline-offset:3px}header,footer{border-bottom:1px solid var(--line)}.nav{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:15px 0}.brand{font-weight:750;color:var(--ink);text-decoration:none}.brand span{color:#8bada6;margin:0 6px}nav,.links{display:flex;flex-wrap:wrap;gap:20px}nav a{color:var(--sub);font-size:.88rem;text-decoration:none}nav a:hover{text-decoration:underline}.hero{display:grid;grid-template-columns:0.95fr 1.15fr;gap:5%;align-items:center;padding:54px 0}.hero h1{font:500 clamp(3rem,5.8vw,5.8rem)/.99 Georgia,serif;letter-spacing:-.055em}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.13em;font-size:.74rem;font-weight:750;margin-bottom:13px}.intro{font-size:1.07rem;margin:20px 0;color:var(--sub)}.button{display:inline-block;background:var(--ink);color:white;border-radius:4px;text-decoration:none;padding:10px 18px;font-weight:620}.hero img{object-fit:cover;width:100%;height:auto;border-radius:5px}.band{background:var(--ink);color:white}.result{display:grid;grid-template-columns:1fr 2.35fr;align-items:baseline;gap:8%;padding:24px 0}.result h2{font-size:1.35rem}.result p{color:#e3eef0}.block{padding:50px 0}.block h2{font:500 clamp(2rem,4vw,3.5rem)/1.08 Georgia,serif;letter-spacing:-.04em;margin-bottom:19px}.block h3{font-size:1.15rem;line-height:1.25;margin-bottom:10px}.wide{max-width:800px;margin-bottom:24px}.pair{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:4.5%}.pair>*,.hero>*{min-width:0}.pair p+p,details p+p{margin-top:12px}video,figure img,details img{display:block;width:100%;height:auto;border-radius:5px}video{background:#14242c}figcaption{color:var(--sub);font-size:.82rem;margin-top:8px}figcaption a{font-weight:650}.wash{background:var(--wash)}.metrics,.credits{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.metrics{border-block:1px solid var(--line);padding:15px 0;margin:20px 0 28px}.metrics b{display:block;font-size:clamp(1.4rem,3.2vw,2.45rem);line-height:1.2;color:var(--accent);letter-spacing:-.04em}.metrics span{font-size:.85rem;color:var(--sub)}details{margin-top:14px;border-top:1px solid var(--line);padding:11px 0 2px}summary{cursor:pointer;font-weight:680}details p{margin:10px 0;max-width:850px}details img{max-width:720px}.mainfilm{max-width:900px;margin:22px auto 26px}.textpair{grid-template-columns:1fr 1fr;align-items:start}.lab{background:#152f39;color:#fff}.lab .eyebrow,.lab a{color:#a4e0d3}.lab figcaption{color:#d0e1e4}.takeaway{border-top:1px solid #547078;padding-top:18px;margin-top:24px}.credits strong{display:block;color:var(--ink)}.credits p{color:var(--sub)}.links{margin-top:24px;font-size:.9rem}footer{background:var(--wash);color:var(--sub);font-size:.82rem}section,details{scroll-margin-top:12px}@media(max-width:760px){.hero,.pair,.result{grid-template-columns:1fr;gap:17px}.hero,.block{padding:30px 0}.hero h1 br{display:none}.hero h1 br:after{content:" "}.hero h1{max-width:520px}.hero figure{margin-top:4px}.result{gap:5px}.nav{flex-wrap:wrap;gap:7px}nav{gap:15px}.credits{grid-template-columns:1fr;gap:13px}.metrics{gap:12px}.metrics span{display:block;line-height:1.32}.links{gap:12px}.mainfilm{margin:16px 0}.button{margin-bottom:4px}}@media(max-width:430px){.metrics{grid-template-columns:1fr}.metrics>div{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}.wrap{width:91vw}}
+
+.password-screen {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 24px;
+    background: var(--wash);
+}
+.password-form {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 420px);
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--paper);
+}
+.password-form h1 {
+    font: 500 2rem/1.1 Georgia, serif;
+    letter-spacing: -.04em;
+}
+.password-form p {
+    color: var(--sub);
+}
+.password-form label {
+    font-weight: 650;
+    margin-top: 8px;
+}
+.password-form input,
+.password-form button {
+    font: inherit;
+}
+.password-form input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--ink);
+    background: var(--paper);
+}
+.password-form button {
+    border: 0;
+    cursor: pointer;
+}
+.password-form button:disabled {
+    opacity: .6;
+    cursor: default;
+}
+.password-form input:focus-visible,
+.password-form button:focus-visible {
+    outline: 3px solid #e3a333;
+    outline-offset: 3px;
+}
+#password-feedback:empty {
+    display: none;
+}
